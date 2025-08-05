@@ -1,67 +1,45 @@
-import { useState, useEffect } from "react";
-import Hero from "./components/Hero";
-import ReparacionesForm from "./components/ReparacionesForm";
-import ReparacionesInforme from "./components/ReparacionesInforme";
-import Navbar from "./components/Navbar";
+import React, { useState, useEffect } from 'react';
+import Header from './components/Header';
+import About from './components/About';
+import Skills from './components/Skills';
+import Projects from './components/Projects';
+import Contact from './components/Contact';
+import './index.css';
 
-import { VISTAS } from "./constants/vistas";
 function App() {
-  const [showHero, setShowHero] = useState(true);
-
-  const [vista, setVista] = useState(VISTAS.FORM);
-
-  const [reparaciones, setReparaciones] = useState(() => {
-    const reparacionesGuardadas = localStorage.getItem("reparaciones");
-    return reparacionesGuardadas ? JSON.parse(reparacionesGuardadas) : [];
-  });
-
-  const [modoOscuro, setModoOscuro] = useState(() => {
-    const modoGuardado = localStorage.getItem("modoOscuro");
-    return modoGuardado ? JSON.parse(modoGuardado) : false;
-  });
+  const [activeSection, setActiveSection] = useState('about');
 
   useEffect(() => {
-    localStorage.setItem("reparaciones", JSON.stringify(reparaciones));
-  }, [reparaciones]);
+    const handleScroll = () => {
+      const sections = ['about', 'skills', 'projects', 'contact'];
+      const scrollPosition = window.scrollY + 100;
 
-  useEffect(() => {
-    localStorage.setItem("modoOscuro", JSON.stringify(modoOscuro));
-  }, [modoOscuro]);
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const { offsetTop, offsetHeight } = element;
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
 
-  const handleEnter = () => {
-    setShowHero(false);
-  };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
-    <>
-      {showHero ? (
-        <Hero onEnter={handleEnter} />
-      ) : (
-        <div className={modoOscuro ? "modo-oscuro" : ""}>
-          <Navbar
-            setVista={setVista}
-            modoOscuro={modoOscuro}
-            setModoOscuro={setModoOscuro}
-          />
-
-          {vista === VISTAS.FORM && (
-            <ReparacionesForm
-              reparaciones={reparaciones}
-              setReparaciones={setReparaciones}
-              modoOscuro={modoOscuro}
-            />
-          )}
-
-          {vista === VISTAS.INFORME && (
-            <ReparacionesInforme
-              reparaciones={reparaciones}
-              setReparaciones={setReparaciones}
-              modoOscuro={modoOscuro}
-            />
-          )}
-        </div>
-      )}
-    </>
+    <div className="min-h-screen bg-gray-50">
+      <Header activeSection={activeSection} />
+      <main>
+        <About />
+        <Skills />
+        <Projects />
+        <Contact />
+      </main>
+    </div>
   );
 }
 
